@@ -7,6 +7,8 @@ The latest ready-to-flash firmware is in the [Firmware](Firmware) folder. You do
 3. A drive appears on your computer named `RPI-RP2`. Drag the `.uf2` file onto it.
 4. The board restarts by itself and the lights run in order. The update is done.
 
+Firmware 1.3.7 works on boards with or without the link buffer chip. Its link buffer support is still being tested on hardware.
+
 The [Firmware README](Firmware/README.txt) says which source commit the file was built from and what has been tested.
 
 Based on the ArduinoBoy Repository for serial MIDI communication to the Nintendo Gameboy.
@@ -25,14 +27,14 @@ The RP2040 built-in USB port enumerates as a USB MIDI device named `Game Boy`. T
 ### With the Link Buffer (Board for Sale)
 ![GBHOST v2 schematic with link buffer](Schematic/SCH_GBHOST_v2_1-GBHOST2_2026-12-22.png)
 
-The board for sale has a link buffer chip (U3, 74LVC125) between the Game Boy link port and the RP2040. It converts the Game Boy's 5 V signals to 3.3 V, which is the proper way to connect them and the most reliable choice for the stage. It needs firmware 1.3.7 or newer, which sets the clock direction on GPIO2 and GPIO3.
+The board for sale has a link buffer chip (U3, 74LVC125) between the Game Boy link port and the RP2040. It converts the Game Boy's 5 V signals to 3.3 V, which is the proper way to connect them and the most reliable choice for the stage. It needs firmware 1.3.7 or newer, which sets the clock direction on GPIO2 and GPIO3. That support is still being tested on hardware, and little is expected to go wrong.
 
 ### Without the Link Buffer
 ![GBHOST schematic without link buffer](Schematic/SCH_GBHOST_1-GBHOST_2026-07-27.png)
 
 [Download the schematic PDF](Schematic/SCH_GBHOST_2026-07-27.pdf)
 
-You can leave the buffer out and wire the link port straight to the RP2040 as shown here. We have had no problems with this in practice, and the RP2040 has handled the Game Boy's 5 V signals in our tests. The same firmware runs both versions.
+You can leave the buffer out and wire the link port straight to the RP2040 as shown here. We have had no problems with this in practice, and the RP2040 has handled the Game Boy's 5 V signals in our tests. Firmware 1.3.7 works on this version too. It only adds two pins that are unconnected here.
 
 ### Adding the Link Buffer Yourself
 * Chip: any 74LVC125 or 74LVC125A. All makers use the same pins.
