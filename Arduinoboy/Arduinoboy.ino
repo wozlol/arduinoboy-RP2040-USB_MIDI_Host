@@ -10,8 +10,8 @@
  ***************************************************************************
  ***************************************************************************
  *                                                                         *
- * Version: 1.3.6 - RP2040 mGB three-way MIDI thru update                  *
- * Date:    July 27 2026                                                   *
+ * Version: 1.3.7 - Link buffer clock direction on GPIO2 and GPIO3        *
+ * Date:    December 22 2026                                               *
  * Name:    Joseph Wozniak                                                 *
  * Email:   woz@woz.lol                                                    *
  *                                                                         *
@@ -323,6 +323,8 @@ int pinMidiInputPower = 0; // Not used on RP2040 USB/DIN builds
 int pinStatusLed = 16;
 int pinLeds[] = {9, 10, 11, 12, 13, 16};
 int pinButtonMode = 5;
+int pinClockToGb   = 2; // Link buffer enable, clock from board to Game Boy (low = on)
+int pinClockFromGb = 3; // Link buffer enable, clock from Game Boy to board (low = on)
 
 HardwareSerial *serial = &Serial1;
 
@@ -545,6 +547,11 @@ void setup() {
   pinMode(pinStatusLed,OUTPUT);
   pinMode(pinButtonMode,INPUT_PULLUP);
 
+#ifdef USE_RP2040
+  // Link buffer enables start high (both buffers off). Set high before output so there is no low blip.
+  gpio_init(pinClockToGb);   gpio_put(pinClockToGb, 1);   gpio_set_dir(pinClockToGb, GPIO_OUT);
+  gpio_init(pinClockFromGb); gpio_put(pinClockFromGb, 1); gpio_set_dir(pinClockFromGb, GPIO_OUT);
+#endif
   pinMode(pinGBClock,OUTPUT);
   pinMode(pinGBSerialIn,INPUT);
   pinMode(pinGBSerialOut,OUTPUT);

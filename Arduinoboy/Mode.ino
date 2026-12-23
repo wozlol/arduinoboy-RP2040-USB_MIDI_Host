@@ -50,8 +50,33 @@ void setMode()
    linking the mode number to its corrisponding function, 
    and then calling that function. function. function.
  */
+#ifdef USE_RP2040
+/*
+  setClockBuffers turns on the one link buffer (74LVC125) that matches who drives
+  the clock in this mode. Low turns a buffer on. Both go off first so they never
+  fight. Boards without the buffer leave GPIO2 and GPIO3 unconnected, so this
+  changes nothing there.
+*/
+void setClockBuffers(bool gameBoyDrivesClock)
+{
+  digitalWrite(pinClockToGb, HIGH);
+  digitalWrite(pinClockFromGb, HIGH);
+  if(gameBoyDrivesClock) {
+    pinMode(pinGBClock, INPUT);
+    digitalWrite(pinClockFromGb, LOW);
+  } else {
+    pinMode(pinGBClock, OUTPUT);
+    digitalWrite(pinGBClock, HIGH);
+    digitalWrite(pinClockToGb, LOW);
+  }
+}
+#endif
+
 void switchMode()
 {
+  #ifdef USE_RP2040
+  setClockBuffers(memory[MEM_MODE] == 1); // Mode 2, LSDJ master sync: the Game Boy drives the clock
+  #endif
   switch(memory[MEM_MODE])
   {
     case 0:

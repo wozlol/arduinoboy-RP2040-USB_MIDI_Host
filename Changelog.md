@@ -1,5 +1,9 @@
 ## Changelog
 
+### 12/22/26
+* Arduinoboy Host Edition to version 1.3.7
+* GPIO2 and GPIO3 set the clock direction of the link buffer chip (74LVC125) on the new board. No change on boards without it.
+
 ### 05/19/20
 * Arduinoboy to version 1.3.4
 * Added support for Arduino Mega 2560 and Arduino UNO Wifi

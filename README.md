@@ -22,9 +22,24 @@ This fork adds RP2040 / Arduino-Pico support focused on USB MIDI host use: a PIO
 The RP2040 built-in USB port enumerates as a USB MIDI device named `Game Boy`. The GPIO14/GPIO15 port works as a USB MIDI host.
 
 ## Schematic
-![GBHOST schematic](Schematic/SCH_GBHOST_1-GBHOST_2026-07-27.png)
+### With the Link Buffer (Board for Sale)
+![GBHOST v2 schematic with link buffer](Schematic/SCH_GBHOST_v2_1-GBHOST2_2026-12-22.png)
+
+The board for sale has a link buffer chip (U3, 74LVC125) between the Game Boy link port and the RP2040. It converts the Game Boy's 5 V signals to 3.3 V, which is the proper way to connect them and the most reliable choice for the stage. It needs firmware 1.3.7 or newer, which sets the clock direction on GPIO2 and GPIO3.
+
+### Without the Link Buffer
+![GBHOST schematic without link buffer](Schematic/SCH_GBHOST_1-GBHOST_2026-07-27.png)
 
 [Download the schematic PDF](Schematic/SCH_GBHOST_2026-07-27.pdf)
+
+You can leave the buffer out and wire the link port straight to the RP2040 as shown here. We have had no problems with this in practice, and the RP2040 has handled the Game Boy's 5 V signals in our tests. The same firmware runs both versions.
+
+### Adding the Link Buffer Yourself
+* Chip: any 74LVC125 or 74LVC125A. All makers use the same pins.
+* Package and pin spacing: the schematic uses SOIC-14 (1.27 mm spacing). For a breadboard or perfboard, get the DIP-14 version (SN74LVC125AN, 2.54 mm spacing), or solder the SOIC-14 chip onto a "SOIC-14 to DIP-14 adapter" board. TSSOP-14 (0.65 mm) is smaller and needs a TSSOP adapter.
+* Pin 1 is next to the dot or notch. Match every pin to the letters in the schematic. Pins 8 to 13 run the other way round from pins 1 to 6: the output (Y) has the lower number and the input (A) the higher one.
+* Power the chip from 3.3 V on pin 14, GND on pin 7, with a 100 nF capacitor across them close to the chip.
+* Pins 10 and 13 each need a 10k resistor to 3.3 V, so the clock stays off until the firmware starts.
 
 <p>
   <img src="Schematic/game%20boy%20jacks%20front.png" alt="Game Boy jack front" width="49%">
@@ -34,6 +49,7 @@ The RP2040 built-in USB port enumerates as a USB MIDI device named `Game Boy`. T
 ### RP2040 / Arduino-Pico Pin Settings
 * 6 LEDs on GPIO pins 9, 10, 11, 12, 13, 16
 * Push button on GPIO pin 5
+* Link buffer clock enables on GPIO pins 2 (board to Game Boy) and 3 (Game Boy to board), boards with the link buffer only
 * Gameboy Clock line on GPIO pin 6
 * Gameboy Serial Data input on GPIO pin 7
 * Serial Data from gameboy on GPIO pin 8
